@@ -32,3 +32,12 @@ export const placeOrder = ({ items, idempotencyKey }) =>
     headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
     body: JSON.stringify({ items }),
   });
+
+export const searchAddresses = (query) => request(`/fracht/adresy/?q=${encodeURIComponent(query)}`);
+
+export const createFreightQuote = (order) =>
+  request("/fracht/wyceny/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(order),
+  });

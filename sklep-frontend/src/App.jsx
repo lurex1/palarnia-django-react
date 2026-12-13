@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { fetchProducts, placeOrder } from "./api";
+import FreightPage from "./fracht/FreightPage";
+import { styles } from "./App.styles";
 import ProductPage from "./ProductPage";
 
 const COFFEE_IMAGES = [
@@ -166,6 +168,11 @@ export default function App() {
               <span>Palarnia Rzemieślnicza</span>
             </Link>
 
+            <nav style={styles.navLinks}>
+              <Link to="/" style={styles.navLink}>Kawy</Link>
+              <Link to="/fracht" style={styles.navLink}>Wycena frachtu</Link>
+            </nav>
+
             <button onClick={() => setIsCartOpen(true)} style={styles.cartButton}>
               <span>🛒 Koszyk</span>
               {totalCount > 0 && <span style={styles.badge}>{totalCount}</span>}
@@ -206,6 +213,7 @@ export default function App() {
               />
             }
           />
+          <Route path="/fracht" element={<FreightPage />} />
           <Route
             path="/produkt/:slug"
             element={
@@ -287,230 +295,3 @@ export default function App() {
     </BrowserRouter>
   );
 }
-
-const styles = {
-  navbar: {
-    position: "sticky",
-    top: 0,
-    zIndex: 100,
-    backgroundColor: "#2c1e16",
-    color: "#ffffff",
-    padding: "14px 24px",
-    boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-  },
-  navInner: {
-    maxWidth: 1100,
-    margin: "0 auto",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  brand: {
-    display: "flex",
-    alignItems: "center",
-    gap: 10,
-    fontSize: 20,
-    fontWeight: 700,
-    color: "#ffffff",
-    textDecoration: "none",
-  },
-  cartButton: {
-    position: "relative",
-    backgroundColor: "#d97706",
-    color: "#fff",
-    border: "none",
-    borderRadius: 8,
-    padding: "10px 18px",
-    fontSize: 15,
-    fontWeight: 600,
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  badge: {
-    backgroundColor: "#dc2626",
-    color: "#fff",
-    borderRadius: "999px",
-    padding: "2px 8px",
-    fontSize: 12,
-    fontWeight: 700,
-  },
-  toast: {
-    maxWidth: 1100,
-    margin: "16px auto 0",
-    padding: "12px 18px",
-    borderRadius: 8,
-    border: "1px solid",
-    fontWeight: 500,
-  },
-  hero: {
-    textAlign: "center",
-    padding: "48px 20px 32px",
-  },
-  heroTitle: {
-    fontSize: 32,
-    marginBottom: 8,
-    color: "#2c1e16",
-  },
-  heroSubtitle: {
-    color: "#6f5e53",
-    fontSize: 16,
-  },
-  container: {
-    maxWidth: 1100,
-    margin: "0 auto",
-    padding: "0 24px 60px",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))",
-    gap: 24,
-  },
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 14,
-    overflow: "hidden",
-    boxShadow: "0 4px 14px rgba(44, 30, 22, 0.08)",
-    display: "flex",
-    flexDirection: "column",
-  },
-  cardImage: {
-    width: "100%",
-    height: 200,
-    objectFit: "cover",
-    display: "block",
-  },
-  cardBody: {
-    padding: 20,
-    display: "flex",
-    flexDirection: "column",
-    flexGrow: 1,
-  },
-  stockTag: {
-    fontSize: 12,
-    color: "#6f5e53",
-    marginBottom: 6,
-  },
-  cardTitle: {
-    fontSize: 20,
-    marginBottom: 6,
-    textTransform: "capitalize",
-  },
-  cardTagline: {
-    fontSize: 14,
-    color: "#6f5e53",
-    marginBottom: 12,
-  },
-  cardPrice: {
-    fontSize: 22,
-    fontWeight: 700,
-    color: "#9a3412",
-    marginBottom: 16,
-  },
-  cardActions: {
-    marginTop: "auto",
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: 8,
-  },
-  detailsButton: {
-    textAlign: "center",
-    textDecoration: "none",
-    backgroundColor: "#f3ece6",
-    color: "#2c1e16",
-    borderRadius: 8,
-    padding: "11px 10px",
-    fontSize: 14,
-    fontWeight: 600,
-  },
-  addButton: {
-    backgroundColor: "#2c1e16",
-    color: "#ffffff",
-    border: "none",
-    borderRadius: 8,
-    padding: "11px 10px",
-    fontSize: 14,
-    fontWeight: 600,
-  },
-  overlay: {
-    position: "fixed",
-    inset: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
-    zIndex: 200,
-    display: "flex",
-    justifyContent: "flex-end",
-  },
-  drawer: {
-    width: "100%",
-    maxWidth: 400,
-    backgroundColor: "#ffffff",
-    height: "100%",
-    display: "flex",
-    flexDirection: "column",
-    boxShadow: "-4px 0 20px rgba(0,0,0,0.15)",
-  },
-  drawerHeader: {
-    padding: "20px",
-    borderBottom: "1px solid #eee",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  closeBtn: {
-    background: "none",
-    border: "none",
-    fontSize: 20,
-    cursor: "pointer",
-    color: "#555",
-  },
-  drawerBody: {
-    padding: 20,
-    flexGrow: 1,
-    overflowY: "auto",
-  },
-  cartItem: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingBottom: 14,
-    marginBottom: 14,
-    borderBottom: "1px solid #f0ebe6",
-  },
-  qtyControls: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  qtyBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    border: "1px solid #ccc",
-    backgroundColor: "#f8f5f2",
-    cursor: "pointer",
-    fontWeight: 700,
-  },
-  drawerFooter: {
-    padding: 20,
-    borderTop: "1px solid #eee",
-    backgroundColor: "#faf8f6",
-  },
-  totalRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    fontSize: 18,
-    marginBottom: 14,
-  },
-  checkoutButton: {
-    width: "100%",
-    padding: "14px",
-    backgroundColor: "#16a34a",
-    color: "#ffffff",
-    border: "none",
-    borderRadius: 8,
-    fontSize: 16,
-    fontWeight: 700,
-    cursor: "pointer",
-  },
-};

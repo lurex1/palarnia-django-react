@@ -14,9 +14,11 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')  # lokalne klucze (plik poza repozytorium)
 
 
 # Quick-start development settings - unsuitable for production
@@ -46,6 +48,7 @@ INSTALLED_APPS = [
     'rest_framework',
     # Nasze aplikacje
     'shop',
+    'fracht',
 ]
 
 MIDDLEWARE = [
@@ -160,6 +163,19 @@ CELERY_TASK_ACKS_LATE = True  # zadanie wraca do kolejki, jeśli worker padnie w
 # Zewnętrzne API magazynu (fulfillment). Domyślnie lokalna atrapa: python manage.py runserver + /api/fake-warehouse/
 WAREHOUSE_API_URL = os.environ.get('WAREHOUSE_API_URL', 'http://127.0.0.1:8000/api/fake-warehouse')
 WAREHOUSE_API_KEY = os.environ.get('WAREHOUSE_API_KEY', '')
+
+
+# Cache w bazie: wspólny dla wszystkich instancji funkcji na Vercelu (limity zapytań, atrapa magazynu).
+CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'django_cache'}}
+
+
+# OpenRouteService: trasy dla ciężarówek i podpowiedzi adresów (moduł wyceny frachtu).
+ORS_API_KEY = os.environ.get('ORS_API_KEY', '')
+
+# Limity zapytań na publicznych endpointach, które zużywają płatny/limitowany serwis zewnętrzny.
+REST_FRAMEWORK = {
+    'DEFAULT_THROTTLE_RATES': {'fracht_wyceny': '20/hour', 'fracht_adresy': '120/hour'},
+}
 
 
 LOGGING = {
