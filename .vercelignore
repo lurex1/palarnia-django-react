@@ -1,0 +1,6 @@
+venv
+sklep-frontend
+media
+db.sqlite3
+.env.vercel
+.pytest_cache

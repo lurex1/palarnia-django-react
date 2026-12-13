@@ -4,6 +4,10 @@ Sklep internetowy z kawą zbudowany jako projekt do nauki pełnego stosu: API w 
 frontend w React z TanStack Query, zadania w tle w Celery i integracja z zewnętrznym API magazynu.
 Kod, interfejs i komunikaty są po polsku.
 
+**Demo na żywo:** [palarnia-sklep.vercel.app](https://palarnia-sklep.vercel.app) (frontend) ·
+[palarnia-api.vercel.app/api/products/](https://palarnia-api.vercel.app/api/products/) (API).
+Zamówienia są prawdziwe w sensie technicznym (trafiają do bazy, zmniejszają stan), ale sklep jest pokazowy: nic nie zostanie wysłane.
+
 ## Co pokazuje ten projekt
 
 | Obszar | Gdzie w kodzie | Co dokładnie |
@@ -70,6 +74,14 @@ Z prawdziwą kolejką:
 set CELERY_EAGER=0              # Linux/macOS: export CELERY_EAGER=0
 celery -A config worker -l info --pool=solo   # --pool=solo na Windowsie
 ```
+
+## Wdrożenie (Vercel + Supabase)
+
+- Backend: Django jako funkcja Pythona na Vercelu (`api/index.py`, `vercel.json`), baza Postgres w Supabase
+  przez pooler transakcyjny (`DATABASE_URL`, osobny schemat i użytkownik tylko dla sklepu).
+- Zadania Celery działają w trybie eager, bo Vercel nie utrzymuje stałego workera ani Redisa;
+  kod zadań jest ten sam, a z prawdziwą kolejką uruchamia się go na zwykłym serwerze (`CELERY_EAGER=0`).
+- Frontend: osobny projekt Vercel z `VITE_API_URL` wskazującym na API.
 
 ## Testy
 

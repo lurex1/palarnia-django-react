@@ -8,3 +8,6 @@ media/
 node_modules/
 dist/
 .claude/
+.env.vercel
+
+.vercel
