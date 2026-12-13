@@ -1,0 +1,36 @@
+[
+{
+  "model": "shop.product",
+  "pk": 1,
+  "fields": {
+    "name": "kawa arabica",
+    "slug": "kawa-arabica",
+    "price": "69.00",
+    "stock": 29,
+    "is_active": true,
+    "tagline": "",
+    "description": "",
+    "origin": "",
+    "roast_level": "",
+    "flavor_notes": "",
+    "brewing_guide": ""
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 2,
+  "fields": {
+    "name": "Kawa mielona super",
+    "slug": "kawa-mielona-super",
+    "price": "49.00",
+    "stock": 97,
+    "is_active": true,
+    "tagline": "",
+    "description": "",
+    "origin": "",
+    "roast_level": "",
+    "flavor_notes": "",
+    "brewing_guide": ""
+  }
+}
+]
