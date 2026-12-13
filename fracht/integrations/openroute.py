@@ -17,6 +17,7 @@ KODY_TYMCZASOWE = {408, 429, 500, 502, 503, 504}
 KODY_BRAK_DOSTEPU = {401, 403}
 OPOZNIENIA_PROB = (0.5, 1.5)  # sekundy przed 2. i 3. próbą
 LIMIT_PODPOWIEDZI = 5
+WARSTWY_ADRESOW = "locality,localadmin,street,address,postalcode"  # bez obiektów typu pomnik czy pałac
 SRODEK_POLSKI = {"focus.point.lat": 52.0, "focus.point.lon": 19.4}  # wyniki z Polski wyżej, zagranica dalej dostępna
 WARTOSC_PLATNY = 1
 METRY_W_KM = Decimal(1000)
@@ -53,7 +54,7 @@ class OpenRouteClient:
 
     def autocomplete(self, text: str) -> list[dict]:
         response = self._request(
-            "GET", SCIEZKA_PODPOWIEDZI, "Nie udało się wyszukać adresu.", params={"text": text, "size": LIMIT_PODPOWIEDZI, **SRODEK_POLSKI}
+            "GET", SCIEZKA_PODPOWIEDZI, "Nie udało się wyszukać adresu.", params={"text": text, "size": LIMIT_PODPOWIEDZI, "layers": WARSTWY_ADRESOW, **SRODEK_POLSKI}
         )
         return [
             {
