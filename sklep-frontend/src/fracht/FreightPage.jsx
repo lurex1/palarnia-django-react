@@ -37,8 +37,8 @@ export default function FreightPage() {
 
       <form onSubmit={submit} style={styles.form}>
         <div style={styles.grid2}>
-          <AddressInput label="Załadunek" placeholder="np. Poznań, Głogowska 1" value={start} onSelect={setStart} />
-          <AddressInput label="Rozładunek" placeholder="np. Gdańsk, port" value={cel} onSelect={setCel} />
+          <AddressInput label="Załadunek" placeholder="np. Poznań" value={start} onSelect={setStart} />
+          <AddressInput label="Rozładunek" placeholder="np. Gdańsk" value={cel} onSelect={setCel} />
         </div>
 
         <div style={styles.grid4}>

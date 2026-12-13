@@ -4,7 +4,8 @@ Sklep internetowy z kawą zbudowany jako projekt do nauki pełnego stosu: API w 
 frontend w React z TanStack Query, zadania w tle w Celery i integracja z zewnętrznym API magazynu.
 Kod, interfejs i komunikaty są po polsku.
 
-**Demo na żywo:** [palarnia-sklep.vercel.app](https://palarnia-sklep.vercel.app) (frontend) ·
+**Demo na żywo:** [palarnia-sklep.vercel.app](https://palarnia-sklep.vercel.app) (sklep) ·
+[palarnia-sklep.vercel.app/fracht](https://palarnia-sklep.vercel.app/fracht) (wycena frachtu) ·
 [palarnia-api.vercel.app/api/products/](https://palarnia-api.vercel.app/api/products/) (API).
 Zamówienia są prawdziwe w sensie technicznym (trafiają do bazy, zmniejszają stan), ale sklep jest pokazowy: nic nie zostanie wysłane.
 
@@ -19,7 +20,10 @@ Zamówienia są prawdziwe w sensie technicznym (trafiają do bazy, zmniejszają 
 | Integracja z zewnętrznym API | `shop/integrations/warehouse.py` | klient `httpx` z timeoutami, podział błędów na tymczasowe (5xx, 408, 429, błąd sieci: ponawiane z wykładniczym opóźnieniem) i ostateczne (4xx: bez ponawiania), klucz idempotencji wysyłany do magazynu |
 | Generowanie dokumentów | `shop/documents.py` | tekstowe potwierdzenie zamówienia zapisywane w `media/potwierdzenia/` |
 | React | `sklep-frontend/src` | komponenty funkcyjne, `useQuery` dla produktów, `useMutation` dla zamówienia z odświeżeniem stanów magazynowych (`invalidateQueries`), blokada podwójnego wysłania |
-| Testy | `shop/test_*.py`, `sklep-frontend/src/api.test.js` | pytest-django (serwis, API, zadania, integracja, liczba zapytań) i Vitest; uruchamiane w GitHub Actions przy każdym pushu |
+| Mapy i geodane | `fracht/integrations/openroute.py`, `sklep-frontend/src/fracht/` | wycena frachtu: podpowiedzi adresów, trasa dla ciężarówki z OpenRouteService (profil `driving-hgv` z tonażem i wysokością pojazdu), odcinki płatne pod e-TOLL, trasa na mapie Leaflet/OpenStreetMap |
+| Finanse | `fracht/pricing.py` | koszt paliwa, myta e-TOLL (tylko powyżej 3,5 t), kierowcy i narzut liczone na `Decimal` z zaokrągleniem do grosza; czysta logika testowana bez bazy i sieci |
+| Limity zapytań | `fracht/views.py`, `config/settings.py` | endpointy wyceny zużywają limitowane API, więc mają `ScopedRateThrottle`; liczniki w cache w bazie, wspólnym dla wszystkich instancji serverless |
+| Testy | `shop/test_*.py`, `fracht/test_*.py`, `sklep-frontend/src/api.test.js` | pytest-django (serwis, API, zadania, integracja, liczba zapytań) i Vitest; uruchamiane w GitHub Actions przy każdym pushu |
 
 ## Architektura
 
@@ -44,6 +48,8 @@ efekty uboczne (mail, magazyn) w zadaniach Celery, a komunikacja z obcym API w o
 | GET | `/api/products/<slug>/` | karta produktu |
 | POST | `/api/orders/` | złożenie zamówienia; nagłówek `Idempotency-Key` opcjonalny |
 | GET | `/api/orders/` | lista zamówień z pozycjami (tylko obsługa sklepu) |
+| GET | `/api/fracht/adresy/?q=` | podpowiedzi adresów (klucz API zostaje na serwerze) |
+| POST | `/api/fracht/wyceny/` | wycena frachtu: trasa ciężarówki, rozbicie kosztów, geometria do mapy |
 | POST | `/api/fake-warehouse/orders` | lokalna atrapa API magazynu do dema |
 
 ## Uruchomienie
@@ -55,6 +61,7 @@ python -m venv venv
 venv\Scripts\activate          # Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py createcachetable
 python manage.py loaddata produkty
 python manage.py runserver
 ```
@@ -100,6 +107,7 @@ cd sklep-frontend && npm test   # frontend
 | `CELERY_BROKER_URL` | `memory://` lub `redis://localhost:6379/0` | broker Celery |
 | `WAREHOUSE_API_URL` | lokalna atrapa | adres API magazynu |
 | `WAREHOUSE_API_KEY` | pusty | klucz do API magazynu |
+| `ORS_API_KEY` | pusty | klucz OpenRouteService (wycena frachtu); lokalnie w pliku `.env` |
 
 ## Praca z asystentem AI
 

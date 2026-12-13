@@ -8,12 +8,16 @@ import httpx
 
 from fracht.pricing import RouteInfo
 
-BASE_URL = "https://api.openrouteservice.org"
+# Od 24.11.2026 openrouteservice działa pod wspólnym adresem API HeiGIT (stary api.openrouteservice.org zwraca 410).
+BASE_URL = "https://api.heigit.org"
+SCIEZKA_PODPOWIEDZI = "/pelias/v1/autocomplete"
+SCIEZKA_TRASY_HGV = "/openrouteservice/v2/directions/driving-hgv/geojson"
 TIMEOUT = httpx.Timeout(10.0, connect=3.0)
 KODY_TYMCZASOWE = {408, 429, 500, 502, 503, 504}
 KODY_BRAK_DOSTEPU = {401, 403}
 OPOZNIENIA_PROB = (0.5, 1.5)  # sekundy przed 2. i 3. próbą
 LIMIT_PODPOWIEDZI = 5
+SRODEK_POLSKI = {"focus.point.lat": 52.0, "focus.point.lon": 19.4}  # wyniki z Polski wyżej, zagranica dalej dostępna
 WARTOSC_PLATNY = 1
 METRY_W_KM = Decimal(1000)
 SEKUNDY_W_H = Decimal(3600)
@@ -49,7 +53,7 @@ class OpenRouteClient:
 
     def autocomplete(self, text: str) -> list[dict]:
         response = self._request(
-            "GET", "/geocode/autocomplete", "Nie udało się wyszukać adresu.", params={"text": text, "size": LIMIT_PODPOWIEDZI}
+            "GET", SCIEZKA_PODPOWIEDZI, "Nie udało się wyszukać adresu.", params={"text": text, "size": LIMIT_PODPOWIEDZI, **SRODEK_POLSKI}
         )
         return [
             {
@@ -70,7 +74,7 @@ class OpenRouteClient:
             },
         }
         feature = self._request(
-            "POST", "/v2/directions/driving-hgv/geojson", "Nie udało się wyznaczyć trasy dla ciężarówki między tymi punktami.", json=body
+            "POST", SCIEZKA_TRASY_HGV, "Nie udało się wyznaczyć trasy dla ciężarówki między tymi punktami.", json=body
         ).json()["features"][0]
         summary = feature["properties"]["summary"]
         tollways = feature["properties"].get("extras", {}).get("tollways", {}).get("summary", [])
